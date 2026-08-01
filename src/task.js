@@ -1,9 +1,3 @@
-import {
-	setLocalStorageItem,
-	getLocalStorageItem,
-	projectsRawDataController,
-} from "./localstorage.js";
-
 class notes {
 	constructor(title, description) {
 		this.id = crypto.randomUUID();
@@ -26,14 +20,11 @@ class task extends notes {
 
 function toDoController() {
 	const toDoArray = [];
-	let rawDataController = projectsRawDataController();
 
 	const getToDoArray = () => toDoArray;
 
-	const addTask = (key, object) => {
+	const addTask = (object) => {
 		getToDoArray().push(object);
-
-		rawDataController.addRawData(key, getToDoArray());
 	};
 
 	const printToDoList = () => {
@@ -48,15 +39,14 @@ function toDoController() {
 		}
 		return false;
 	};
-	const removeTask = (key, id) => {
+	const removeTask = (id) => {
 		let index = findTask(id);
 
-		console.log("I am here");
+		console.log('I am here');
 		if (index || index === 0) {
 			getToDoArray().splice(index, 1);
-			rawDataController.addRawData(key, getToDoArray());
 		} else {
-			console.log("not found");
+			console.log('not found');
 		}
 		console.log(toDoArray);
 	};
@@ -72,23 +62,20 @@ function toDoController() {
 
 function taskController() {
 	let obj = toDoController();
-	let rawDataController = projectsRawDataController();
 
-	const toggleCompleteStatus = (key, id) => {
+	const toggleCompleteStatus = (id) => {
 		let index = obj.findTask(id);
 
 		if (index || index === 0) {
 			obj.getToDoArray()[index].toggleStatus();
 
-			rawDataController.addRawData(key, obj.getToDoArray());
 			return obj.getToDoArray()[index].isCompleted;
 		} else {
-			console.log("here");
+			console.log('here');
 		}
 	};
 
 	const editTask = (
-		key,
 		index,
 		title = null,
 		description = null,
@@ -109,11 +96,9 @@ function taskController() {
 					? priority
 					: obj.getToDoArray()[index].priority;
 
-			rawDataController.addRawData(key, obj.getToDoArray());
-
 			console.log(obj);
 		} else {
-			console.log("Not found");
+			console.log('Not found');
 			return;
 		}
 	};
@@ -138,7 +123,7 @@ function notesController() {
 					? description
 					: obj.getToDoArray()[index].description;
 		} else {
-			console.log("Not found");
+			console.log('Not found');
 			return;
 		}
 	};

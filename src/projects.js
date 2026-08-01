@@ -1,19 +1,12 @@
-import { taskController, task } from "./task.js";
-import { screenController } from "./ui.js";
-import {
-	setLocalStorageItem,
-	getLocalStorageItem,
-	projectsRawDataController,
-} from "./localstorage.js";
+import { taskController, task } from './task.js';
+import { screenController } from './ui.js';
 
 export function projectController() {
 	let defaultProject = taskController();
-	let rawDataController = projectsRawDataController();
 
 	const getDefaultProject = () => defaultProject;
 	const projects = {};
-	const projectsData = getLocalStorageItem("projectsData") || {};
-	const getProjectsData = () => projectsData;
+
 	const getAllProjects = () => projects;
 
 	const checkProjectDuplicates = (data) => {
@@ -32,21 +25,17 @@ export function projectController() {
 
 	const addProject = (name) => {
 		if (checkProjectDuplicates(name)) {
-			alert("This Project Exists");
+			alert('This Project Exists');
 			return;
 		}
-		getAllProjects()[name] = taskController();
-
-		getProjectsData()[name] = name;
-		setLocalStorageItem("projectsData", getProjectsData());
-		rawDataController.addRawData(name);
+		projects[name] = taskController();
 	};
 
 	const getProject = (name) => {
 		let project;
-		for (const key in getAllProjects()) {
+		for (const key in projects) {
 			if (key === name) {
-				project = getAllProjects()[key];
+				project = projects[key];
 
 				return project;
 			}
@@ -54,13 +43,9 @@ export function projectController() {
 	};
 
 	const deleteProject = (name) => {
-		delete getAllProjects()[name];
-		delete getProjectsData()[name];
-		setLocalStorageItem("projectsData", getProjectsData());
-		rawDataController.deleteArray(name);
+		delete projects[name];
 	};
 	return {
-		getProjectsData,
 		getDefaultProject,
 		deleteProject,
 		addProject,

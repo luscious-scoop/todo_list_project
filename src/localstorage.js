@@ -7,63 +7,66 @@ export function getLocalStorageItem(name) {
 }
 
 export function projectsRawDataController() {
-	let notesData = getLocalStorageItem("notesData") || [];
-	let projectsRawData = getLocalStorageItem("projectsRawData") || {
-		df: [],
-	};
+	let notesData = getLocalStorageItem('notesData') || [];
+	let projectsRawData = getLocalStorageItem('projectsRawData') || {};
 
-	const updateNotes = () => {
-		setLocalStorageItem("notesData", notesData);
-	};
+	let homeRawData = getLocalStorageItem('homeData') || [];
 
 	const updateData = () => {
-		setLocalStorageItem("projectsRawData", projectsRawData);
+		setLocalStorageItem('projectsRawData', projectsRawData);
+		setLocalStorageItem('notesData', notesData);
+		setLocalStorageItem('homeData', homeRawData);
 	};
 
-	const addRawData = (key, array = null) => {
-		if (key === "notes") {
-			notesData = [];
-			array.forEach((item) => {
-				notesData.push({
-					...item,
-				});
-			});
-			updateNotes();
-			return;
-		}
-		projectsRawData[key] = [];
+	const updateRawData = (notesArray, defaultArray, projectsObjects) => {
+		notesData = [];
+		notesData = [...notesArray];
 
-		if (!array) {
+		let dfArray = defaultArray;
+		homeRawData = [];
+
+		homeRawData = [...dfArray];
+		updateData();
+
+		let projects = projectsObjects;
+		if (Object.keys(projects).length === 0) {
+			projectsRawData = {};
 			updateData();
 			return;
 		}
 
-		array.forEach((item) => {
-			projectsRawData[key].push({
-				...item,
-			});
-		});
+		for (let project in projects) {
+			projectsRawData = {};
+			projectsRawData[project] = [];
+		}
+		updateData();
+
+		for (let project in projects) {
+			let array = projects[project].getToDoArray();
+
+			if (array.length !== 0 && array) {
+				projectsRawData[project] = [...array];
+			}
+		}
+
 		updateData();
 	};
-
-	const getRawDataArray = (key) => {
-		if (key === "notes") {
+	const getRawDataArray = (key = false) => {
+		if (key === 'notes') {
 			return notesData;
+		}
+		if (key === 'home') {
+			return homeRawData;
 		}
 
 		return projectsRawData[key];
 	};
 
-	const deleteArray = (key) => {
-		delete projectsRawData[key];
-
-		updateData();
-	};
+	const getProjects = () => projectsRawData;
 
 	return {
+		updateRawData,
 		getRawDataArray,
-		deleteArray,
-
-		addRawData,
+		getProjects,
 	};
 }
